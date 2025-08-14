@@ -2,13 +2,10 @@ package com.awwwsl.worldmarketplace;
 
 import com.awwwsl.worldmarketplace.api.PlayerVillageRepo;
 import com.awwwsl.worldmarketplace.blocks.MarketBlockEntity;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraftforge.event.level.ChunkWatchEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PacketDistributor;
 
 public class PlayerListener {

@@ -3,6 +3,7 @@ package com.awwwsl.worldmarketplace.client;
 import com.awwwsl.worldmarketplace.blocks.CommunityCenterBlockEntity;
 import com.awwwsl.worldmarketplace.display.VirtualChestScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.api.distmarker.Dist;
@@ -24,6 +25,6 @@ public class ModClientInit {
         MenuScreens.register(COMMUNITY_CENTER_MENU_TYPE.get(), (net.minecraft.world.inventory.AbstractContainerMenu menu, Inventory inv, Component title) -> new VirtualChestScreen(menu, inv, title, 6));
         MenuScreens.register(MARKET_TERMINAL_MENU_TYPE.get(), (net.minecraft.world.inventory.AbstractContainerMenu menu, Inventory inv, Component title) -> new VirtualChestScreen(menu, inv, title, 6));
 
-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(COMMUNITY_CENTER_BLOCK_ENTITY.get(), CommunityCenterBlockEntity.Renderer::new);
+        BlockEntityRenderers.register(COMMUNITY_CENTER_BLOCK_ENTITY.get(), CommunityCenterBlockEntity.Renderer::new);
     }
 }
