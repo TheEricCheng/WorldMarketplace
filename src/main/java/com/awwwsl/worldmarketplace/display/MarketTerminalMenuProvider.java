@@ -19,7 +19,7 @@ public class MarketTerminalMenuProvider implements MenuProvider {
 
     @Override
     public @NotNull Component getDisplayName() {
-        return Component.literal("Market Terminal");
+        return Component.literal(market.name().get("latin")); // TODO: localization
     }
 
     @Override
