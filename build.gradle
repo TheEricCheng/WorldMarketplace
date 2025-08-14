@@ -1,3 +1,5 @@
+import com.google.gson.*
+
 buildscript {
     repositories {
         // These repositories are only for Gradle plugins, put any other repositories in the repository block further below
@@ -216,3 +218,81 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
+
+tasks.register('generateBlockShapes') {
+    def modelsDir = file("src/main/resources/assets/worldmarketplace/models/block")
+    def outputJava = file("$buildDir/generated/sources/blockshapes/com/awwwsl/worldmarketplace/BlockShapes.java")
+
+    inputs.dir(modelsDir)
+    outputs.file(outputJava)
+
+    doLast {
+        def gson = new Gson()
+        def fields = []
+
+        modelsDir.eachFileRecurse { file ->
+            if (file.name.endsWith(".json")) {
+                def name = file.name.replace(".json", "")
+                def fieldName = name.toUpperCase().replaceAll("[^A-Z0-9]", "_")
+
+                def root = gson.fromJson(file.newReader(), JsonObject)
+                if (!root.has("elements")) return
+
+                def parts = []
+                root.getAsJsonArray("elements").each { el ->
+                    def from = el.getAsJsonObject().getAsJsonArray("from")
+                    def to = el.getAsJsonObject().getAsJsonArray("to")
+                    parts << "Block.box(${from[0]}f, ${from[1]}f, ${from[2]}f, ${to[0]}f, ${to[1]}f, ${to[2]}f)"
+                }
+                def shapeInit = parts ? "Shapes.or(\n        ${parts.join(',\n        ')}\n    )" : "Shapes.empty()"
+                fields << "public static final VoxelShape ${fieldName}_NORTH = ${shapeInit};"
+                fields << "public static final VoxelShape ${fieldName}_SOUTH = rotateShape(${fieldName}_NORTH, Direction.NORTH, Direction.SOUTH);"
+                fields << "public static final VoxelShape ${fieldName}_EAST = rotateShape(${fieldName}_NORTH, Direction.NORTH, Direction.EAST);"
+                fields << "public static final VoxelShape ${fieldName}_WEST = rotateShape(${fieldName}_NORTH, Direction.NORTH, Direction.WEST);"
+            }
+        }
+
+        outputJava.parentFile.mkdirs()
+        outputJava.text = """
+package com.awwwsl.worldmarketplace;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.*;
+
+
+public class BlockShapes {
+    private static VoxelShape rotateShape(VoxelShape shape, Direction from, Direction to) {
+        if (from == to) return shape;
+
+        int steps = (to.get2DDataValue() - from.get2DDataValue() + 4) % 4;
+        VoxelShape result = Shapes.empty();
+
+        for (AABB box : shape.toAabbs()) {
+            double x1 = box.minX, y1 = box.minY, z1 = box.minZ;
+            double x2 = box.maxX, y2 = box.maxY, z2 = box.maxZ;
+
+            for (int i = 0; i < steps; i++) {
+                double tmpX1 = x1, tmpX2 = x2;
+                x1 = 1 - z2;  // Changed from 16 - z2
+                x2 = 1 - z1;  // Changed from 16 - z1
+                z1 = tmpX1;
+                z2 = tmpX2;
+            }
+
+            result = Shapes.or(result, Shapes.box(x1, y1, z1, x2, y2, z2));
+        }
+
+        return result;
+    }
+    ${fields.join('\n    ')}
+}
+""";
+        outputJava.text = outputJava.text.stripIndent();
+        println "Generated BlockShapes.java at $outputJava"
+    }
+}
+
+compileJava.dependsOn(generateBlockShapes)
+sourceSets.main.java.srcDir("$buildDir/generated/sources/blockshapes")
