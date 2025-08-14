@@ -33,4 +33,8 @@ public class CommonHorizontalDirectionalBlock extends HorizontalDirectionalBlock
     protected static Boolean viewBlockingNever(BlockState ignoredBlockState, BlockGetter ignoredBlockGetter, BlockPos ignoredBlockPos) {
         return false;
     }
+
+    public Direction getFacing(BlockState blockState) {
+        return blockState.getValue(FACING);
+    }
 }

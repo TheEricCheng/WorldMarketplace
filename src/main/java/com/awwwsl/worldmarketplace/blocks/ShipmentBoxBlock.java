@@ -1,5 +1,6 @@
 package com.awwwsl.worldmarketplace.blocks;
 
+import com.awwwsl.worldmarketplace.BlockShapes;
 import com.awwwsl.worldmarketplace.WorldmarketplaceMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +24,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -71,6 +74,23 @@ public class ShipmentBoxBlock extends CommonHorizontalDirectionalBlock implement
                 shipmentBoxBlockEntity.initializeMarket(serverLevel);
             }
         }
+    }
+
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull VoxelShape getShape(@NotNull BlockState blockState,
+                                        @NotNull BlockGetter blockGetter,
+                                        @NotNull BlockPos blockPos,
+                                        @NotNull CollisionContext collisionContext) {
+        var direction = getFacing(blockState);
+        return switch (direction) {
+            case NORTH -> BlockShapes.SHIPMENT_BOX_NORTH;
+            case SOUTH -> BlockShapes.SHIPMENT_BOX_SOUTH;
+            case WEST -> BlockShapes.SHIPMENT_BOX_WEST;
+            case EAST -> BlockShapes.SHIPMENT_BOX_EAST;
+            default -> BlockShapes.SHIPMENT_BOX_NORTH; // fallback. should never happen
+        };
     }
 
 

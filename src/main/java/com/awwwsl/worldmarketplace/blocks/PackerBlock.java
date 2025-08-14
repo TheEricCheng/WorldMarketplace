@@ -1,5 +1,6 @@
 package com.awwwsl.worldmarketplace.blocks;
 
+import com.awwwsl.worldmarketplace.BlockShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,6 +12,8 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,6 +47,22 @@ public class PackerBlock extends CommonHorizontalDirectionalBlock implements Ent
                 myBe.setChanged();
             }
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull VoxelShape getShape(@NotNull BlockState blockState,
+                                        @NotNull BlockGetter blockGetter,
+                                        @NotNull BlockPos blockPos,
+                                        @NotNull CollisionContext collisionContext) {
+        var direction = getFacing(blockState);
+        return switch (direction) {
+            case NORTH -> BlockShapes.PACKER_NORTH;
+            case SOUTH -> BlockShapes.PACKER_SOUTH;
+            case WEST -> BlockShapes.PACKER_WEST;
+            case EAST -> BlockShapes.PACKER_EAST;
+            default -> BlockShapes.PACKER_NORTH; // fallback. should never happen
+        };
     }
 
     @Override

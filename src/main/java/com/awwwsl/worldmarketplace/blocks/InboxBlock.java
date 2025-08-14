@@ -1,5 +1,6 @@
 package com.awwwsl.worldmarketplace.blocks;
 
+import com.awwwsl.worldmarketplace.BlockShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,6 +36,22 @@ public class InboxBlock extends CommonHorizontalDirectionalBlock implements Enti
     @Override
     public float getShadeBrightness(@NotNull BlockState p_48731_, @NotNull BlockGetter p_48732_, @NotNull BlockPos p_48733_) {
         return 1.0F;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull VoxelShape getShape(@NotNull BlockState blockState,
+                                        @NotNull BlockGetter blockGetter,
+                                        @NotNull BlockPos blockPos,
+                                        @NotNull CollisionContext collisionContext) {
+        var direction = getFacing(blockState);
+        return switch (direction) {
+            case NORTH -> BlockShapes.INBOX_NORTH;
+            case SOUTH -> BlockShapes.INBOX_SOUTH;
+            case WEST -> BlockShapes.INBOX_WEST;
+            case EAST -> BlockShapes.INBOX_EAST;
+            default -> BlockShapes.INBOX_NORTH; // fallback. should never happen
+        };
     }
 
     public boolean propagatesSkylightDown(@NotNull BlockState p_48740_, @NotNull BlockGetter p_48741_, @NotNull BlockPos p_48742_) {
