@@ -5,6 +5,7 @@ import com.awwwsl.worldmarketplace.ModConfig;
 import com.awwwsl.worldmarketplace.WorldmarketplaceMod;
 import com.awwwsl.worldmarketplace.api.Market;
 import com.awwwsl.worldmarketplace.display.CommunityCenterMenu;
+import com.electronwill.nightconfig.core.conversion.Conversion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -114,11 +115,17 @@ public class CommunityCenterBlockEntity extends MarketBlockEntity implements Men
         return new CommunityCenterMenu(containerId, inventory, Objects.requireNonNull(this.getMarket()));
     }
 
-    public Market getMarket() {
+    @Override
+    public @Nullable Market getMarket() {
         if(this.level instanceof ServerLevel serverLevel) {
-            var config = ModConfig.getWorldMarket(serverLevel.getServer());
-            var center = WorldmarketplaceMod.Utils.queryCenter(serverLevel, this.center, config).getChunkPos();
-            return MarketSavedData.get(serverLevel).getMarket(serverLevel, center);
+            try {
+                var config = ModConfig.getWorldMarket(serverLevel.getServer());
+                var center = WorldmarketplaceMod.Utils.queryCenter(serverLevel, this.center, config).getChunkPos();
+                return MarketSavedData.get(serverLevel).getMarket(serverLevel, center);
+            } catch (Exception e) {
+                WorldmarketplaceMod.LOGGER.error("Failed to load world market", e);
+                return null;
+            }
         } else {
             return null;
         }
