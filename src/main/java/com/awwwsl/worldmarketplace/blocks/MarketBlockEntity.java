@@ -70,7 +70,8 @@ public abstract class MarketBlockEntity extends BlockEntity {
 
     // This method initializes the market at the block's position.
     public void initializeMarket(ServerLevel level) {
-        var start = WorldmarketplaceMod.Utils.queryCenter(level, getBlockPos());
+        var config = ModConfig.getWorldMarket(level.getServer());
+        var start = WorldmarketplaceMod.Utils.queryCenter(level, getBlockPos(), config);
         if(!tryValidateStart(start)) { return; }
         initializeMarket(level, start);
         this.marketChunk = start.getChunkPos();

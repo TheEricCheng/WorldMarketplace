@@ -1,6 +1,7 @@
 package com.awwwsl.worldmarketplace.blocks;
 
 import com.awwwsl.worldmarketplace.MarketSavedData;
+import com.awwwsl.worldmarketplace.ModConfig;
 import com.awwwsl.worldmarketplace.WorldmarketplaceMod;
 import com.awwwsl.worldmarketplace.api.Market;
 import com.awwwsl.worldmarketplace.display.CommunityCenterMenu;
@@ -115,7 +116,8 @@ public class CommunityCenterBlockEntity extends MarketBlockEntity implements Men
 
     public Market getMarket() {
         if(this.level instanceof ServerLevel serverLevel) {
-            var center = WorldmarketplaceMod.Utils.queryCenter(serverLevel, this.center).getChunkPos();
+            var config = ModConfig.getWorldMarket(serverLevel.getServer());
+            var center = WorldmarketplaceMod.Utils.queryCenter(serverLevel, this.center, config).getChunkPos();
             return MarketSavedData.get(serverLevel).getMarket(serverLevel, center);
         } else {
             return null;

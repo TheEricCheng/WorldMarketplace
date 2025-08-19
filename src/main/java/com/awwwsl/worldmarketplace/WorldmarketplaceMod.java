@@ -1,5 +1,6 @@
 package com.awwwsl.worldmarketplace;
 
+import com.awwwsl.worldmarketplace.api.WorldMarketDefaults;
 import com.awwwsl.worldmarketplace.blocks.*;
 import com.awwwsl.worldmarketplace.display.*;
 import com.awwwsl.worldmarketplace.items.ChequeItem;
@@ -140,10 +141,10 @@ public class WorldmarketplaceMod {
 
     public static class Utils {
         @SuppressWarnings("deprecation")
-        public static @NotNull StructureStart queryCenter(ServerLevel level, BlockPos blockPos) {
+        public static @NotNull StructureStart queryCenter(ServerLevel level, BlockPos blockPos, WorldMarketDefaults worldMarketDefaults) {
             var manager = level.structureManager();
             var registry = level.getServer().registryAccess().registryOrThrow(Registries.STRUCTURE);
-            var toFetch = ModConfig.getWorldMarket(level.getServer()).markets().stream().map(market -> {
+            var toFetch = worldMarketDefaults.markets().stream().map(market -> {
                 ResourceLocation loc = market.location();
                 return ResourceKey.create(Registries.STRUCTURE, loc);
             }).map(
