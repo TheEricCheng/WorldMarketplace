@@ -18,6 +18,7 @@ public class PlayerListener {
         WorldMarketDefaults defaults;
         try { // config not exists issue
             defaults = ModConfig.getWorldMarket(event.getLevel().getServer());
+            ModConfig.getNamePool(event.getLevel().getServer()); // ensure name pool is loaded
         }
         catch(Exception ex) {
             WorldmarketplaceMod.LOGGER.error("Failed to load world market defaults", ex);
