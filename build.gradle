@@ -163,7 +163,14 @@ dependencies {
     runtimeOnly fg.deobf("blank:appliedenergistics2-forge:15.4.5")
     runtimeOnly fg.deobf("blank:Jade-1.20.1-Forge:11.13.1")
     runtimeOnly fg.deobf("blank:JadeAddons-1.20.1-Forge:5.5.0")
+    runtimeOnly fg.deobf("blank:create-1.20.1:6.0.6")
 
+    compileOnly fg.deobf("blank:create-1.20.1:6.0.6")
+    compileOnly fg.deobf("blank:Jade-1.20.1-Forge:11.13.1")
+
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
