@@ -6,16 +6,12 @@ import java.util.*
 
 sourceSets {
     main {
-        java.srcDir("src/main/java")
         java.srcDir("src/generated/java")
-        resources.srcDir("src/main/resources")
         resources.srcDir("src/generated/resources")
     }
 }
 
 val generator by sourceSets.creating {
-    java.srcDir("src/generator/java")
-    resources.srcDir("src/generator/resources")
 }
 val generatorImplementation by configurations.getting {
     extendsFrom(configurations.implementation.get())
@@ -180,7 +176,7 @@ tasks.register<JavaExec>("runGenerator") {
     classpath = generator.runtimeClasspath
     mainClass.set("GeneratorMain")
     args(
-        "src/generator/resources/models", "src/generated/java/"
+        "src/generator/resources/models/", "src/generated/java/"
     )
     doFirst {
         file("src/generated/java/").mkdirs()
