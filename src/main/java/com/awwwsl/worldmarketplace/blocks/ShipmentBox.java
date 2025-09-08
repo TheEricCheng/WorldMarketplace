@@ -3,6 +3,7 @@ package com.awwwsl.worldmarketplace.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -23,6 +24,13 @@ public class ShipmentBox extends HorizontalDirectionalBlock implements EntityBlo
         return new Item.Properties();
     }
 
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(@NotNull BlockPlaceContext blockPlaceContext) {
+        var defaultState = super.getStateForPlacement(blockPlaceContext);
+        if(defaultState == null) defaultState = this.defaultBlockState();
+        return defaultState.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    }
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> blockBlockStateBuilder) {
         super.createBlockStateDefinition(blockBlockStateBuilder);

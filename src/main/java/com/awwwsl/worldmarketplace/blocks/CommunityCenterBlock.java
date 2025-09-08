@@ -41,6 +41,13 @@ public class CommunityCenterBlock extends HorizontalDirectionalBlock implements 
         return new CommunityCenterBlockEntity(p_153215_, p_153216_);
     }
 
+    @Override
+    public @Nullable BlockState getStateForPlacement(@NotNull BlockPlaceContext blockPlaceContext) {
+        var defaultState = super.getStateForPlacement(blockPlaceContext);
+        if(defaultState == null) defaultState = this.defaultBlockState();
+        return defaultState.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public void onRemove(@NotNull BlockState blockState, @NotNull Level level, @NotNull BlockPos blockPos, @NotNull BlockState newState, boolean isMoving) {
