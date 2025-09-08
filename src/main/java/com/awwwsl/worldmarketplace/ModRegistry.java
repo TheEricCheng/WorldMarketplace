@@ -1,11 +1,20 @@
 package com.awwwsl.worldmarketplace;
 
+import com.awwwsl.worldmarketplace.blocks.CommunityCenterBlock;
 import com.awwwsl.worldmarketplace.blocks.ShipmentBox;
+import com.awwwsl.worldmarketplace.blocks.ShipmentBoxBlockEntity;
+import com.awwwsl.worldmarketplace.menus.CommunityCenterMenu;
 import com.awwwsl.worldmarketplace.menus.ShipmentBoxMenu;
+import com.awwwsl.worldmarketplace.menus.ShipmentBoxScreen;
 import lombok.val;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
@@ -16,29 +25,45 @@ import net.minecraftforge.registries.RegistryObject;
 
 import static com.awwwsl.worldmarketplace.WorldmarketplaceMod.MODID;
 
+@SuppressWarnings("DataFlowIssue")
 public class ModRegistry {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MODID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MODID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     // Blocks
     public static final RegistryObject<Block> SHIPMENT_BOX_BLOCK = BLOCKS.register("shipment_box", ShipmentBox::new);
+    public static final RegistryObject<Block> COMMUNITY_CENTER_BLOCK = BLOCKS.register("community_center", CommunityCenterBlock::new);
     // Blocks
 
     // Items
-    public static final RegistryObject<Item> SHIPMENT_BOX_ITEM = ITEMS.register("shipment_Box", () -> new BlockItem(SHIPMENT_BOX_BLOCK.get(), ShipmentBox.getItemProperties()));
+    public static final RegistryObject<Item> SHIPMENT_BOX_ITEM = ITEMS.register("shipment_box", () -> new BlockItem(SHIPMENT_BOX_BLOCK.get(), ShipmentBox.getItemProperties()));
+    public static final RegistryObject<Item> COMMUNITY_CENTER_ITEM = ITEMS.register("community_center", CommunityCenterBlock.Item::new);
     // Items
 
     // Block Entities
-    @SuppressWarnings("DataFlowIssue")
-    public static final RegistryObject<BlockEntityType<?>> SHIPMENT_BOX_BLOCK_ENTITY = BLOCK_ENTITIES.register("shipment_box", () ->
-            BlockEntityType.Builder.of(null, SHIPMENT_BOX_BLOCK.get()).build(null));
+    public static final RegistryObject<BlockEntityType<ShipmentBoxBlockEntity>> SHIPMENT_BOX_BLOCK_ENTITY = BLOCK_ENTITIES.register("shipment_box", () ->
+            BlockEntityType.Builder.of(ShipmentBoxBlockEntity::new, SHIPMENT_BOX_BLOCK.get()).build(null));
+    public static final RegistryObject<BlockEntityType<ShipmentBoxBlockEntity>> COMMUNITY_CENTER_ENTITY = BLOCK_ENTITIES.register("community_center", () ->
+            BlockEntityType.Builder.of(ShipmentBoxBlockEntity::new).build(null)); // TODO: implement
     // Block Entities
 
     // Menus
-    public static final RegistryObject<MenuType<?>> SHIPMENT_BOX_MENU_TYPE = MENUS.register("market_menu", () -> IForgeMenuType.create((windowId, inv, data) -> new ShipmentBoxMenu(windowId)));
+    public static final RegistryObject<MenuType<ShipmentBoxMenu>> SHIPMENT_BOX_MENU_TYPE = MENUS.register("market_menu", () -> IForgeMenuType.create((containerId, inv, data) -> new ShipmentBoxMenu(containerId, inv)));
+    public static final RegistryObject<MenuType<CommunityCenterMenu>> COMMUNITY_CENTER_MENU_TYPE = MENUS.register("community_center_menu", () -> IForgeMenuType.create((containerId, inv, data) -> new CommunityCenterMenu(containerId, inv)));
     // Menus
+
+    // Creative Tabs
+    public static final RegistryObject<CreativeModeTab> MOD_CREATIVE_TAB = CREATIVE_TABS.register("world_marketplace_tab", () -> CreativeModeTab.builder()
+            .title(Component.literal("World Marketplace"))
+            .icon(() -> new ItemStack(SHIPMENT_BOX_ITEM.get()))
+            .displayItems((params, output) -> {
+                ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+            })
+            .build());
+    // Creative Tabs
 
     @SuppressWarnings("removal")
     public static void register() {
@@ -47,9 +72,10 @@ public class ModRegistry {
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         MENUS.register(modEventBus);
+        CREATIVE_TABS.register(modEventBus);
     }
 
     public static void clientRegister() {
-
+        MenuScreens.register(SHIPMENT_BOX_MENU_TYPE.get(), ShipmentBoxScreen::new);
     }
 }

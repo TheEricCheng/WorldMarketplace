@@ -1,11 +1,91 @@
 package com.awwwsl.worldmarketplace.blocks;
 
 import com.awwwsl.worldmarketplace.ModRegistry;
+import com.awwwsl.worldmarketplace.menus.ShipmentBoxMenu;
+import com.simibubi.create.content.logistics.box.PackageItem;
+import com.sun.jdi.connect.spi.TransportService;
+import lombok.val;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityProvider;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class ShipmentBoxBlockEntity extends MarketBaseBlockEntity {
+public class ShipmentBoxBlockEntity extends MarketBaseBlockEntity implements MenuProvider {
     public ShipmentBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(ModRegistry.SHIPMENT_BOX_BLOCK_ENTITY.get(), blockPos, blockState);
+    }
+
+    @Override
+    public @NotNull Component getDisplayName() {
+        return Component.literal("Shipment Box"); // TODO: translate
+    }
+
+    @Override
+    public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player player) {
+        return new ShipmentBoxMenu(containerId, inventory);
+    }
+
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if(cap == ForgeCapabilities.ITEM_HANDLER) {
+            return LazyOptional.of(ShipmentBoxItemHandler::new).cast();
+        }
+        return LazyOptional.empty();
+    }
+}
+
+class ShipmentBoxItemHandler implements IItemHandler {
+    @Override
+    public int getSlots() {
+        return 16;
+    }
+
+    @Override
+    public @NotNull ItemStack getStackInSlot(int slot) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+        if(stack.getItem() instanceof PackageItem) {
+            val contents = PackageItem.getContents(stack);
+        }
+        // TODO: implement
+        return stack;
+    }
+
+    @Override
+    public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
+    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+        if(stack.getItem() instanceof PackageItem) {
+            return true;
+        }
+        return isItemValidInternal(stack);
+    }
+
+    private boolean isItemValidInternal(@NotNull ItemStack stack) {
+        return false; // TODO: implement
     }
 }
