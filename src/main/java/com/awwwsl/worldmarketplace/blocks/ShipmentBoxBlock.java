@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +15,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class ShipmentBoxBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public ShipmentBoxBlock() {
-        super(BlockBehaviour.Properties.of());
+        super(Properties.of()
+                .noOcclusion()
+                .isViewBlocking(BlockUtils::statePredicateNever)
+                .isSuffocating(BlockUtils::statePredicateNever)
+        );
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

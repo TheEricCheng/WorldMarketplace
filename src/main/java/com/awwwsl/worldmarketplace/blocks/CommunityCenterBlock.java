@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -26,7 +25,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class CommunityCenterBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public CommunityCenterBlock() {
-        super(BlockBehaviour.Properties.of());
+        super(Properties.of()
+                .noOcclusion()
+                .isViewBlocking(BlockUtils::statePredicateNever)
+                .isSuffocating(BlockUtils::statePredicateNever)
+        );
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

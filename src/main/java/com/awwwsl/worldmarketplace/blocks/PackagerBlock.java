@@ -1,6 +1,7 @@
 package com.awwwsl.worldmarketplace.blocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +15,12 @@ import org.jetbrains.annotations.Nullable;
 
 public class PackagerBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public PackagerBlock() {
-        super(Properties.of());
+        super(Properties.of()
+                .noOcclusion()
+                .isViewBlocking(BlockUtils::statePredicateNever)
+                .isSuffocating(BlockUtils::statePredicateNever)
+        );
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     public static Item.Properties getItemProperties() {
