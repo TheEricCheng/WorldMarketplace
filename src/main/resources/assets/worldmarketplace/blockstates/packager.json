@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "worldmarketplace:block/packager", "y": 0 },
+    "facing=east":  { "model": "worldmarketplace:block/packager", "y": 90 },
+    "facing=south": { "model": "worldmarketplace:block/packager", "y": 180 },
+    "facing=west":  { "model": "worldmarketplace:block/packager", "y": 270 }
+  }
+}
