@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 public class CommunityCenterMenu extends AbstractContainerMenu {
 
     public CommunityCenterMenu(int containerId, @NotNull Inventory inventory) {
-        super(ModRegistry.SHIPMENT_BOX_MENU_TYPE.get(), containerId);
+        super(ModRegistry.COMMUNITY_CENTER_MENU_TYPE.get(), containerId);
     }
 
     @Override

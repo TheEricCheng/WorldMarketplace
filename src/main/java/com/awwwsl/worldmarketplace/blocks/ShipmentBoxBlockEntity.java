@@ -19,6 +19,8 @@ import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityProvider;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,16 +43,60 @@ public class ShipmentBoxBlockEntity extends MarketBaseBlockEntity implements Men
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if(cap == ForgeCapabilities.ITEM_HANDLER) {
-            return LazyOptional.of(ShipmentBoxItemHandler::new).cast();
+            return LazyOptional.of(() -> ITEM_HANDLER).cast();
+        }
+        else if(cap == ForgeCapabilities.FLUID_HANDLER) {
+            return LazyOptional.of(() -> FLUID_HANDLER).cast();
         }
         return LazyOptional.empty();
+    }
+
+    private static final ShipmentBoxFluidHandler FLUID_HANDLER = new ShipmentBoxFluidHandler();
+    private static final ShipmentBoxItemHandler ITEM_HANDLER = new ShipmentBoxItemHandler();
+}
+
+class ShipmentBoxFluidHandler implements IFluidHandler {
+
+    @Override
+    public int getTanks() {
+        return 4;
+    }
+
+    @Override
+    public @NotNull FluidStack getFluidInTank(int tank) {
+        return FluidStack.EMPTY;
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+        return false;
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+        return 0;
+    }
+
+    @Override
+    public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+        return FluidStack.EMPTY;
+    }
+
+    @Override
+    public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+        return FluidStack.EMPTY;
     }
 }
 
 class ShipmentBoxItemHandler implements IItemHandler {
     @Override
     public int getSlots() {
-        return 16;
+        return 4;
     }
 
     @Override

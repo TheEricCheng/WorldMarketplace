@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ShipmentBox extends HorizontalDirectionalBlock implements EntityBlock {
-    public ShipmentBox() {
+public class ShipmentBoxBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public ShipmentBoxBlock() {
         super(BlockBehaviour.Properties.of());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
