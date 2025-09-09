@@ -35,7 +35,9 @@ public class CommunityCenterBlockEntity extends MarketBaseBlockEntity implements
     @Override
     protected void saveAdditional(@NotNull CompoundTag compoundTag) {
         super.saveAdditional(compoundTag);
-        compoundTag.putLong("controller", controllerBlockPos.asLong());
+        if(controllerBlockPos != null) {
+            compoundTag.putLong("controller", controllerBlockPos.asLong());
+        }
     }
 
     @Override
