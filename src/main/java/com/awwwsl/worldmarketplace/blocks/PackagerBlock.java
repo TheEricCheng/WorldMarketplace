@@ -2,10 +2,13 @@ package com.awwwsl.worldmarketplace.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +19,18 @@ public class PackagerBlock extends HorizontalDirectionalBlock implements EntityB
 
     public static Item.Properties getItemProperties() {
         return new Item.Properties();
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(@NotNull BlockPlaceContext blockPlaceContext) {
+        var defaultState = super.getStateForPlacement(blockPlaceContext);
+        if(defaultState == null) defaultState = this.defaultBlockState();
+        return defaultState.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    }
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> blockBlockStateBuilder) {
+        super.createBlockStateDefinition(blockBlockStateBuilder);
+        blockBlockStateBuilder.add(FACING);
     }
 
     @Override
