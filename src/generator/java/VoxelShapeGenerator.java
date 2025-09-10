@@ -1,8 +1,10 @@
+import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.squareup.javapoet.*;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -14,6 +16,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -27,11 +30,24 @@ public class VoxelShapeGenerator {
                 .addMember("date", '"' + LocalDateTime.now().toString() + '"')
                 .build());
         classBuilder.addMethod(rotateShapeMethod());
+        classBuilder.addMethod(offsetShapeMethod());
         for(var json : Objects.requireNonNull(resourceDirectory.listFiles((dir, name) -> name.endsWith(".json")))) {
             try {
-                for(var direction : Direction.Plane.HORIZONTAL) {
-                    var field = processFile(json, direction);
-                    classBuilder.addField(field);
+                var fieldName = json.getName().replace(".json", "").toUpperCase(Locale.ROOT);
+                var field = createField(fieldName, json);
+                classBuilder.addField(field);
+                if(json.getName().equals("community_center.json")) {
+                    for (int dy = -1; dy <= 0; dy++)  for (int dx = -1; dx <= 1; dx++)  {
+                        for(var direction : Direction.Plane.HORIZONTAL) {
+                            field = createField(fieldName, (Iterator<Object>) (Iterator<?>) ImmutableList.of(new Vec3i(dx, dy, 0), direction).iterator());
+                            classBuilder.addField(field);
+                        }
+                    }
+                } else {
+                    for(var direction : Direction.Plane.HORIZONTAL) {
+                        field = createField(fieldName, (Iterator<Object>) (Iterator<?>) ImmutableList.of(direction).iterator());
+                        classBuilder.addField(field);
+                    }
                 }
             } catch (Exception e) {
                 System.err.println("Unexpected error processing file: " + json.getName());
@@ -71,11 +87,30 @@ return result;
 """, VoxelShape.class, Shapes.class, AABB.class, Shapes.class, Shapes.class);
         return builder.build();
     }
-    private static FieldSpec processFile(File json, Direction direction) throws IOException {
+
+    private static MethodSpec offsetShapeMethod() {
+        var builder = MethodSpec.methodBuilder("offsetShape")
+                .addModifiers(Modifier.PRIVATE, Modifier.STATIC)
+                .returns(VoxelShape.class)
+                .addParameter(VoxelShape.class, "shape")
+                .addParameter(float.class, "dx")
+                .addParameter(float.class, "dy")
+                .addParameter(float.class, "dz");
+        builder.addCode("""
+$T result = $T.empty();
+for ($T box : shape.toAabbs()) {
+  result = $T.or(result, $T.box(box.minX + dx, box.minY + dy, box.minZ + dz,
+                             box.maxX + dx, box.maxY + dy, box.maxZ + dz));
+}
+return result;
+""", VoxelShape.class, Shapes.class, AABB.class, Shapes.class, Shapes.class);
+        return builder.build();
+    }
+
+    private static FieldSpec createField(String fieldName, File json) throws IOException {
         try (var reader = new FileReader(json)) {
-            var fieldName = json.getName().replace(".json", "").toUpperCase(Locale.ROOT);
             var builder = FieldSpec.builder(VoxelShape.class,
-                    fieldName + "_" + direction.name().toUpperCase(Locale.ROOT),
+                    fieldName,
                     Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL);
 
             var root = GSON.fromJson(reader, JsonObject.class);
@@ -84,42 +119,65 @@ return result;
             }
 
             var elements = root.getAsJsonArray("elements");
-            if (direction == Direction.NORTH) {
-                if (elements.isEmpty()) {
-                    builder.initializer("$T.empty()", Shapes.class);
-                } else {
-                    CodeBlock.Builder shapeBuilder = CodeBlock.builder();
-                    shapeBuilder.add("$T.or(", Shapes.class);
-                    for (int i = 0; i < elements.size(); i++) {
-                        var el = elements.get(i).getAsJsonObject();
-                        var from = el.getAsJsonArray("from");
-                        var to = el.getAsJsonArray("to");
-
-                        shapeBuilder.add("\n  $T.box($Lf, $Lf, $Lf, $Lf, $Lf, $Lf)",
-                                Block.class,
-                                from.get(0).getAsFloat(),
-                                from.get(1).getAsFloat(),
-                                from.get(2).getAsFloat(),
-                                to.get(0).getAsFloat(),
-                                to.get(1).getAsFloat(),
-                                to.get(2).getAsFloat());
-
-                        if (i < elements.size() - 1) {
-                            shapeBuilder.add(",");
-                        }
-                    }
-                    shapeBuilder.add("\n)");
-                    builder.initializer(shapeBuilder.build());
-                }
+            if (elements.isEmpty()) {
+                builder.initializer("$T.empty()", Shapes.class);
             } else {
-                builder.initializer("rotateShape($N, $T.NORTH, $T.$L)",
-                        fieldName + "_NORTH",
-                        Direction.class,
-                        Direction.class,
-                        direction.name());
-            }
+                CodeBlock.Builder shapeBuilder = CodeBlock.builder();
+                shapeBuilder.add("$T.or(", Shapes.class);
+                for (int i = 0; i < elements.size(); i++) {
+                    var el = elements.get(i).getAsJsonObject();
+                    var from = el.getAsJsonArray("from");
+                    var to = el.getAsJsonArray("to");
 
+                    shapeBuilder.add("\n  $T.box($Lf, $Lf, $Lf, $Lf, $Lf, $Lf)",
+                            Block.class,
+                            from.get(0).getAsFloat(),
+                            from.get(1).getAsFloat(),
+                            from.get(2).getAsFloat(),
+                            to.get(0).getAsFloat(),
+                            to.get(1).getAsFloat(),
+                            to.get(2).getAsFloat());
+
+                    if (i < elements.size() - 1) {
+                        shapeBuilder.add(",");
+                    }
+                }
+                shapeBuilder.add("\n)");
+                builder.initializer(shapeBuilder.build());
+            }
             return builder.build();
         }
+    }
+    private static FieldSpec createField(String fieldName, Iterator<Object> elementIterator) {
+        var fieldSuffix = new StringBuilder();
+        var initializer = "";
+        while(elementIterator.hasNext()) {
+            var elem = elementIterator.next();
+            if (elem instanceof Direction direction) {
+                fieldSuffix.append("_");
+                fieldSuffix.append(direction.getName().toUpperCase(Locale.ROOT));
+                initializer = "rotateShape(" + (initializer.isEmpty() ? fieldName : initializer) + ", Direction.NORTH, Direction." + direction.name() + ")";
+                continue;
+            }
+            if (elem instanceof Vec3i offset) {
+                fieldSuffix.append("_OFFSET_");
+                fieldSuffix.append(fieldToString(offset.getX())).append("_");
+                fieldSuffix.append(fieldToString(offset.getY())).append("_");
+                fieldSuffix.append(fieldToString(offset.getZ()));
+                initializer = "offsetShape(" + (initializer.isEmpty() ? fieldName : initializer) + ", " + offset.getX() + "f, " + offset.getY() + "f, " + offset.getZ() + "f)";
+                continue;
+            }
+            throw new IllegalArgumentException("Unsupported element type: " + elem.getClass().getName());
+        }
+
+        return FieldSpec.builder(VoxelShape.class,
+                fieldName + fieldSuffix,
+                Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
+                .initializer(initializer.toString(), Shapes.class)
+                .build();
+    }
+
+    private static String fieldToString(Object value) {
+        return value.toString().replace("-", "NEG");
     }
 }
