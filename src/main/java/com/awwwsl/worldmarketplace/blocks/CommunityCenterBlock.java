@@ -1,5 +1,6 @@
 package com.awwwsl.worldmarketplace.blocks;
 
+import com.awwwsl.worldmarketplace.BlockShapes;
 import com.awwwsl.worldmarketplace.ModRegistry;
 import lombok.val;
 import net.minecraft.core.BlockPos;
@@ -10,16 +11,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,13 +31,56 @@ public class CommunityCenterBlock extends HorizontalDirectionalBlock implements 
                 .isViewBlocking(BlockUtils::statePredicateNever)
                 .isSuffocating(BlockUtils::statePredicateNever)
         );
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(BlockUtils.MULTI_BLOCK_PART, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> blockBlockStateBuilder) {
         super.createBlockStateDefinition(blockBlockStateBuilder);
         blockBlockStateBuilder.add(FACING);
+        blockBlockStateBuilder.add(BlockUtils.MULTI_BLOCK_PART);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull VoxelShape getShape(@NotNull BlockState blockState, @NotNull BlockGetter blockGetter, @NotNull BlockPos blockPos, @NotNull CollisionContext collisionContext) {
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 0 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_NEG1_0_NORTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 1 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_NEG1_0_NORTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 2 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_NEG1_0_NORTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 3 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_0_0_NORTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 4 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_0_0_NORTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 5 && blockState.getValue(FACING) == Direction.NORTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_0_0_NORTH;
+
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 0 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_NEG1_0_SOUTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 1 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_NEG1_0_SOUTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 2 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_NEG1_0_SOUTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 3 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_0_0_SOUTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 4 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_0_0_SOUTH;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 5 && blockState.getValue(FACING) == Direction.SOUTH) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_0_0_SOUTH;
+
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 0 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_NEG1_0_WEST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 1 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_NEG1_0_WEST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 2 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_NEG1_0_WEST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 3 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_0_0_WEST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 4 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_0_0_WEST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 5 && blockState.getValue(FACING) == Direction.WEST) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_0_0_WEST;
+
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 0 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_NEG1_0_EAST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 1 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_NEG1_0_EAST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 2 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_NEG1_0_EAST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 3 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_NEG1_0_0_EAST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 4 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_0_0_0_EAST;
+        if(blockState.getValue(BlockUtils.MULTI_BLOCK_PART) == 5 && blockState.getValue(FACING) == Direction.EAST) return BlockShapes.COMMUNITY_CENTER_OFFSET_1_0_0_EAST;
+        return BlockShapes.COMMUNITY_CENTER_OFFSET_0_0_0_NORTH;
+    }
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull RenderShape getRenderShape(@NotNull BlockState blockState) {
+        var part = blockState.getValue(BlockUtils.MULTI_BLOCK_PART);
+        if (part == 4) return RenderShape.MODEL;
+        else return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -91,9 +135,14 @@ public class CommunityCenterBlock extends HorizontalDirectionalBlock implements 
                 baseState = baseState.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
             }
 
-            for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 2; dy++) {
+            int partIndex = 0;
+            // multi_block_part
+            // 0 1 2
+            // 3 4 5
+            for (int dy = 1; dy >= 0; dy--) for (int dx = 1; dx >= -1; dx--) {
                 BlockPos pos = origin.offset(0, dy, 0).relative(facing.getClockWise(), dx);
 
+                baseState = baseState.setValue(BlockUtils.MULTI_BLOCK_PART, partIndex);
                 level.setBlock(pos, baseState, 3);
 
                 BlockState state = level.getBlockState(pos);
@@ -101,6 +150,7 @@ public class CommunityCenterBlock extends HorizontalDirectionalBlock implements 
                 if (tile != null) {
                     state.getBlock().setPlacedBy(level, pos, state, player, stack);
                 }
+                partIndex++;
             }
 
             SoundType sound = baseState.getSoundType(level, origin, player);

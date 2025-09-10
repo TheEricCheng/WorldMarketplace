@@ -1,5 +1,7 @@
 package com.awwwsl.worldmarketplace.blocks;
 
+import com.awwwsl.worldmarketplace.BlockShapes;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -10,8 +12,11 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Function;
 
 public class VendingBoxBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public VendingBoxBlock() {
@@ -21,6 +26,16 @@ public class VendingBoxBlock extends HorizontalDirectionalBlock implements Entit
                 .isSuffocating(BlockUtils::statePredicateNever)
         );
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected @NotNull ImmutableMap<BlockState, VoxelShape> getShapeForEachState(@NotNull Function<BlockState, VoxelShape> p_152459_) {
+        return ImmutableMap.<BlockState, VoxelShape>builder()
+                .put(this.defaultBlockState().setValue(FACING, Direction.NORTH), BlockShapes.VENDING_BOX_NORTH)
+                .put(this.defaultBlockState().setValue(FACING, Direction.EAST), BlockShapes.VENDING_BOX_EAST)
+                .put(this.defaultBlockState().setValue(FACING, Direction.SOUTH), BlockShapes.VENDING_BOX_SOUTH)
+                .put(this.defaultBlockState().setValue(FACING, Direction.WEST), BlockShapes.VENDING_BOX_WEST)
+                .build();
     }
 
     public static Item.Properties getItemProperties() {
