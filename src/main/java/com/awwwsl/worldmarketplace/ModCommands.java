@@ -49,7 +49,9 @@ public class ModCommands {
                     );
                     return 1;
                 })
-                .then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                .then(Commands.argument("player", EntityArgument.player())
+                        .requires(src -> src.hasPermission(2))
+                        .executes(context -> {
                     val player = EntityArgument.getPlayer(context, "player");
                     val balance = WorldmarketplaceMod.GLOBAL_ECONOMY_MANAGER.getBalance(player.getUUID());
                     context.getSource().sendSuccess(
@@ -72,6 +74,7 @@ public class ModCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> balanceSetCommand() {
         return Commands.literal("set")
+                .requires(src -> src.hasPermission(2))
                 .then(Commands.argument("amount", StringArgumentType.greedyString())
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> {
