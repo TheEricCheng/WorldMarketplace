@@ -4,8 +4,6 @@ import com.awwwsl.worldmarketplace.client.WorldmarketplaceClientMod;
 import lombok.val;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
@@ -14,20 +12,25 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = WorldmarketplaceMod.MODID)
 public class EconomyManager {
-    private final HashMap<UUID, BigDecimal> balances = new HashMap<>();
+    private ModSavedData getBalanceSavedData() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            throw new IllegalStateException("Server is not running");
+        }
+        val level = server.overworld();
+        return ModSavedData.get(level);
+    }
     public BigDecimal getBalance(UUID uuid) {
-        return balances.getOrDefault(uuid, BigDecimal.ZERO);
+        return getBalanceSavedData().getBalances().getOrDefault(uuid, BigDecimal.ZERO);
     }
 
     public void setBalance(UUID uuid, BigDecimal balance) {
-        val old = balances.put(uuid, balance);
+        val old = getBalanceSavedData().getBalances().put(uuid, balance);
         if (old == null || old.compareTo(balance) != 0) {
             val players = ServerLifecycleHooks.getCurrentServer().getPlayerList();
             players.getPlayers().stream()
