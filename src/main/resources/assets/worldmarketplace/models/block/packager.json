@@ -6,6 +6,7 @@
 		"0": "worldmarketplace:block/packager",
 		"particle": "worldmarketplace:block/packager"
 	},
+    "ambientocclusion": false,
 	"elements": [
 		{
 			"from": [0, 0, 0],

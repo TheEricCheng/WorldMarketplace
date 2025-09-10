@@ -6,6 +6,7 @@
 		"0": "worldmarketplace:block/community_center",
 		"particle": "worldmarketplace:block/community_center"
 	},
+    "ambientocclusion": false,
 	"elements": [
 		{
 			"from": [-13, 0, 8],

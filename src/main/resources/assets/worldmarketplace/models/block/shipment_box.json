@@ -6,6 +6,7 @@
 		"0": "worldmarketplace:block/shipment_box",
 		"particle": "worldmarketplace:block/shipment_box"
 	},
+    "ambientocclusion": false,
 	"elements": [
 		{
 			"from": [0, 1, 1],
