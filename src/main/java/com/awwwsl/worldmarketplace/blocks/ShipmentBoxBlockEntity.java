@@ -3,20 +3,20 @@ package com.awwwsl.worldmarketplace.blocks;
 import com.awwwsl.worldmarketplace.ModRegistry;
 import com.awwwsl.worldmarketplace.menus.ShipmentBoxMenu;
 import com.simibubi.create.content.logistics.box.PackageItem;
-import com.sun.jdi.connect.spi.TransportService;
+import lombok.experimental.Delegate;
 import lombok.val;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityProvider;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
@@ -25,7 +25,22 @@ import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ShipmentBoxBlockEntity extends MarketBaseBlockEntity implements MenuProvider {
+public class ShipmentBoxBlockEntity extends BlockEntity implements MenuProvider, IMarketBaseBlockEntity {
+    @Delegate(excludes = BlockUtils.ImplExclude.class)
+    private final MarketBaseBlockEntityImpl marketBase = new MarketBaseBlockEntityImpl();
+
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
+        marketBase.saveAdditional(compoundTag);
+    }
+
+    @Override
+    public void load(@NotNull CompoundTag compoundTag) {
+        super.load(compoundTag);
+        marketBase.load(compoundTag);
+    }
+
     public ShipmentBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(ModRegistry.SHIPMENT_BOX_BLOCK_ENTITY.get(), blockPos, blockState);
     }

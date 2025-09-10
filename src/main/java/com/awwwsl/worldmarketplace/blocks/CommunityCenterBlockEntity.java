@@ -4,6 +4,7 @@ import com.awwwsl.worldmarketplace.ModRegistry;
 import com.awwwsl.worldmarketplace.menus.CommunityCenterMenu;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Delegate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -11,11 +12,14 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class CommunityCenterBlockEntity extends MarketBaseBlockEntity implements MenuProvider {
+public class CommunityCenterBlockEntity extends BlockEntity implements MenuProvider, IMarketBaseBlockEntity {
+    @Delegate(excludes = BlockUtils.ImplExclude.class)
+    private final MarketBaseBlockEntityImpl marketBase = new MarketBaseBlockEntityImpl();
 
     @Getter
     @Setter
@@ -24,9 +28,11 @@ public class CommunityCenterBlockEntity extends MarketBaseBlockEntity implements
         super(ModRegistry.COMMUNITY_CENTER_ENTITY.get(), blockPos, blockState);
     }
 
+
     @Override
     public void load(@NotNull CompoundTag compoundTag) {
         super.load(compoundTag);
+        marketBase.load(compoundTag);
         if (compoundTag.contains("controller")) {
             controllerBlockPos = BlockPos.of(compoundTag.getLong("controller"));
         }
@@ -35,6 +41,7 @@ public class CommunityCenterBlockEntity extends MarketBaseBlockEntity implements
     @Override
     protected void saveAdditional(@NotNull CompoundTag compoundTag) {
         super.saveAdditional(compoundTag);
+        marketBase.saveAdditional(compoundTag);
         if(controllerBlockPos != null) {
             compoundTag.putLong("controller", controllerBlockPos.asLong());
         }

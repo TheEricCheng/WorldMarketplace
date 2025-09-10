@@ -2,18 +2,35 @@ package com.awwwsl.worldmarketplace.blocks;
 
 import com.awwwsl.worldmarketplace.ModRegistry;
 import com.awwwsl.worldmarketplace.menus.VendingBoxMenu;
+import lombok.experimental.Delegate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class VendingBoxBlockEntity extends MarketBaseBlockEntity implements MenuProvider {
+public class VendingBoxBlockEntity extends BlockEntity implements MenuProvider, IMarketBaseBlockEntity {
+    @Delegate(excludes = BlockUtils.ImplExclude.class)
+    private final MarketBaseBlockEntityImpl marketBase = new MarketBaseBlockEntityImpl();
+
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
+        marketBase.saveAdditional(compoundTag);
+    }
+
+    @Override
+    public void load(@NotNull CompoundTag compoundTag) {
+        super.load(compoundTag);
+        marketBase.load(compoundTag);
+    }
+
     public VendingBoxBlockEntity(BlockPos p_155229_, BlockState p_155230_) {
         super(ModRegistry.VENDING_BOX_BLOCK_ENTITY.get(), p_155229_, p_155230_);
     }

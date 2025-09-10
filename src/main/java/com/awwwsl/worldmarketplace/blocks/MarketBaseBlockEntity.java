@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/// use MarketBaseBlockEntityImpl instead
+@Deprecated(forRemoval = true)
 public abstract class MarketBaseBlockEntity extends BlockEntity {
     @Getter
     @Setter
