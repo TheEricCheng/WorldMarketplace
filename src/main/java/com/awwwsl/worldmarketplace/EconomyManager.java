@@ -4,6 +4,8 @@ import com.awwwsl.worldmarketplace.client.WorldmarketplaceClientMod;
 import lombok.val;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
@@ -30,7 +32,8 @@ public class EconomyManager {
     }
 
     public void setBalance(UUID uuid, BigDecimal balance) {
-        val old = getBalanceSavedData().getBalances().put(uuid, balance);
+        val savedData = getBalanceSavedData();
+        val old = savedData.getBalances().put(uuid, balance);
         if (old == null || old.compareTo(balance) != 0) {
             val players = ServerLifecycleHooks.getCurrentServer().getPlayerList();
             players.getPlayers().stream()
@@ -40,6 +43,7 @@ public class EconomyManager {
                         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BalanceSyncPackage(balance.toString()));
                     });
         }
+        savedData.setDirty();
     }
 
     public record BalanceSyncPackage(String balance) {
@@ -58,5 +62,12 @@ public class EconomyManager {
             });
             ctx.get().setPacketHandled(true);
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoginEvent(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        val player =(ServerPlayer)event.getEntity();
+        val balance = WorldmarketplaceMod.GLOBAL_ECONOMY_MANAGER.getBalance(player.getUUID());
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BalanceSyncPackage(balance.toString()));
     }
 }
