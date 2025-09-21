@@ -1,6 +1,10 @@
 package com.awwwsl.worldmarketplace;
 
-import com.awwwsl.worldmarketplace.content.NamePool;
+import com.awwwsl.worldmarketplace.content.*;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
 import lombok.Getter;
 import lombok.val;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -9,11 +13,13 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
+import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 // An example config class. This is not required, but it's a good idea to have one to keep your config organized.
 // Demonstrates how to use Forge's config APIs
@@ -31,6 +37,7 @@ public class ModConfig {
         if(event.getConfig().getModId().equals(WorldmarketplaceMod.MODID)) {
             ForgeConfig.onLoad(event);
             NamePoolConfig.onLoad(event);
+            MarketConfig.onLoad(event);
         }
     }
 
@@ -83,6 +90,99 @@ public class ModConfig {
 
 
     public static class MarketConfig {
+        @NotNull
+        public static List<MarketTemplate> marketTemplate = new ArrayList<>();
+        @NotNull
+        public static List<ITradeTemplate<?>> tradeTemplates = new ArrayList<>();
+        public static final File MARKET_CONFIG_FILE = FMLPaths.CONFIGDIR.get().resolve("worldmarketplace").resolve("markets.json").toFile();
+        public static final File ITEM_TRADE_CONFIG_FILE = FMLPaths.CONFIGDIR.get().resolve("worldmarketplace").resolve("item_trades.json").toFile();
+        public static final File FLUID_TRADE_CONFIG_FILE = FMLPaths.CONFIGDIR.get().resolve("worldmarketplace").resolve("fluid_trades.json").toFile();
 
+        @SuppressWarnings("Convert2Diamond")
+        public static void onLoad(final ModConfigEvent event) {
+            try(
+                    val marketFileReader = new FileReader(MARKET_CONFIG_FILE);
+                    val itemTradeFileReader = new FileReader(ITEM_TRADE_CONFIG_FILE);
+                    val fluidTradeFileReader = new FileReader(FLUID_TRADE_CONFIG_FILE);
+                    JsonReader marketReader = new JsonReader(marketFileReader);
+                    JsonReader itemTradeReader = new JsonReader(itemTradeFileReader);
+                    JsonReader fluidTradeReader = new JsonReader(fluidTradeFileReader);
+            ) {
+                marketTemplate.clear();
+                tradeTemplates.clear();
+                val markets = WorldmarketplaceMod.GSON.fromJson(marketReader, new TypeToken<List<MarketTemplate>>(){});
+                if (markets != null && !markets.isEmpty()) {
+                    marketTemplate.addAll(markets);
+                } else {
+                    WorldmarketplaceMod.LOGGER.warn("No market found in {}, this may indicate a corrupted config.", MARKET_CONFIG_FILE);
+                }
+
+                val itemTrades = WorldmarketplaceMod.GSON.fromJson(itemTradeReader, new TypeToken<List<ItemTradeTemplate>>(){});
+                val fluidTrades = WorldmarketplaceMod.GSON.fromJson(fluidTradeReader, new TypeToken<List<FluidTradeTemplate>>(){});
+                if (itemTrades != null && !itemTrades.isEmpty()) {
+                    tradeTemplates.addAll(itemTrades);
+                } else {
+                    WorldmarketplaceMod.LOGGER.warn("No trades found in {}, this may indicate a corrupted config.", ITEM_TRADE_CONFIG_FILE.getAbsolutePath());
+                }
+                if(fluidTrades != null && !fluidTrades.isEmpty()) {
+                    tradeTemplates.addAll(fluidTrades);
+                } else {
+                    WorldmarketplaceMod.LOGGER.warn("No trades found in {}, this may indicate a corrupted config.", ITEM_TRADE_CONFIG_FILE.getAbsolutePath());
+                }
+            } catch(JsonSyntaxException | JsonIOException | IOException ex) {
+                handleOnLoadException(ex);
+            }
+        }
+        private static void handleOnLoadException(Exception ex) {
+            if(ex instanceof FileNotFoundException || ex.getCause() instanceof FileNotFoundException ) {
+                if (!MARKET_CONFIG_FILE.exists() &&
+                        !ITEM_TRADE_CONFIG_FILE.exists() &&
+                        !FLUID_TRADE_CONFIG_FILE.exists()) {
+                    WorldmarketplaceMod.LOGGER.info("No market config files found, creating default ones");
+                    marketTemplate = MarketTemplate.newDefault();
+                    tradeTemplates.clear();
+                    tradeTemplates.addAll(ItemTradeTemplate.newDefault());
+                    tradeTemplates.addAll(FluidTradeTemplate.newDefault());
+                    save();
+                }
+                return;
+            }
+
+            WorldmarketplaceMod.LOGGER.error("Error loading market config, falling back to blank.", ex);
+            marketTemplate.clear();
+            tradeTemplates.clear();
+        }
+
+        public static void save() {
+            try(val marketFileWriter = new FileWriter(MARKET_CONFIG_FILE);
+                val jsonWriter = WorldmarketplaceMod.GSON.newJsonWriter(marketFileWriter);
+            ) {
+                WorldmarketplaceMod.GSON.toJson(marketTemplate, new TypeToken<List<MarketTemplate>>(){}.getType(), jsonWriter);
+            } catch (IOException e) {
+                WorldmarketplaceMod.LOGGER.error("Error saving market config", e);
+            }
+            val itemTrades = tradeTemplates.stream()
+                    .filter(e -> e instanceof ItemTradeTemplate)
+                    .map(e -> (ItemTradeTemplate) e)
+                    .toList();
+            val fluidTrades = tradeTemplates.stream()
+                    .filter(e -> e instanceof FluidTradeTemplate)
+                    .map(e -> (FluidTradeTemplate) e)
+                    .toList();
+            try(val itemTradeFileWriter = new FileWriter(ITEM_TRADE_CONFIG_FILE);
+                val itemJsonWriter = WorldmarketplaceMod.GSON.newJsonWriter(itemTradeFileWriter);
+            ) {
+                WorldmarketplaceMod.GSON.toJson(itemTrades, new TypeToken<List<ItemTradeTemplate>>(){}.getType(), itemJsonWriter);
+            } catch (IOException e) {
+                WorldmarketplaceMod.LOGGER.error("Error saving item trade config", e);
+            }
+            try(val fluidTradeFileWriter = new FileWriter(FLUID_TRADE_CONFIG_FILE);
+                val fluidJsonWriter = WorldmarketplaceMod.GSON.newJsonWriter(fluidTradeFileWriter);
+            ) {
+                WorldmarketplaceMod.GSON.toJson(fluidTrades, new TypeToken<List<FluidTradeTemplate>>(){}.getType(), fluidJsonWriter);
+            } catch (IOException e) {
+                WorldmarketplaceMod.LOGGER.error("Error saving fluid trade config", e);
+            }
+        }
     }
 }

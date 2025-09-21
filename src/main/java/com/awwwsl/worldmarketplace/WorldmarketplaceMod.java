@@ -17,7 +17,7 @@ public class WorldmarketplaceMod {
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#,##0.00");
     public static MathContext MATH_CONTEXT = new MathContext(10, RoundingMode.HALF_EVEN);
     public static Random RANDOM = new Random();
-    public static Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    public static Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().create();
     public static EconomyManager GLOBAL_ECONOMY_MANAGER = new EconomyManager();
     public static final String MODID = "worldmarketplace";
     public static final Logger LOGGER = LogUtils.getLogger();

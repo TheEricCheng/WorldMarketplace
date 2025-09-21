@@ -1,6 +1,6 @@
 package com.awwwsl.worldmarketplace;
 
-import com.awwwsl.worldmarketplace.content.MarketInstance;
+import com.awwwsl.worldmarketplace.content.Market;
 import lombok.Getter;
 import lombok.val;
 import net.minecraft.nbt.CompoundTag;
@@ -19,14 +19,14 @@ public class ModSavedData extends SavedData {
     private ModSavedData() {}
     @Getter
     private final HashMap<UUID, BigDecimal> balances = new HashMap<>();
-    private final HashMap<ChunkPos, MarketInstance> markets = new HashMap<>();
-    public Map<ChunkPos, MarketInstance> getMarkets() {
+    private final HashMap<ChunkPos, Market> markets = new HashMap<>();
+    public Map<ChunkPos, Market> getMarkets() {
         return Collections.unmodifiableMap(markets);
     }
     @Override
     public @NotNull CompoundTag save(@NotNull CompoundTag compoundTag) {
         for(val key : markets.keySet()) {
-            compoundTag.put(Long.toString(key.toLong()), markets.get(key).save(new CompoundTag()));
+            compoundTag.put(Long.toString(key.toLong()), markets.get(key).write());
         }
         for(val key : balances.keySet()) {
             compoundTag.putString(key.toString(), balances.get(key).toString());
@@ -36,7 +36,8 @@ public class ModSavedData extends SavedData {
     public static ModSavedData load(CompoundTag nbt) {
         val data = new ModSavedData();
         for (val key : nbt.getAllKeys()) {
-            data.markets.put(new ChunkPos(Long.parseLong(key)), MarketInstance.load(nbt.getCompound(key)));
+            val market = new Market();
+            data.markets.put(new ChunkPos(Long.parseLong(key)), market.read(nbt.getCompound(key)));
         }
         for (val key : nbt.getAllKeys()) {
             try {
