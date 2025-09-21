@@ -2,6 +2,7 @@ package com.awwwsl.worldmarketplace.blocks;
 
 import com.awwwsl.worldmarketplace.BlockShapes;
 import com.awwwsl.worldmarketplace.ModRegistry;
+import com.awwwsl.worldmarketplace.WorldmarketplaceMod;
 import lombok.val;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -98,15 +99,32 @@ public class CommunityCenterBlock extends HorizontalDirectionalBlock implements 
     @SuppressWarnings("deprecation")
     @Override
     public void onRemove(@NotNull BlockState blockState, @NotNull Level level, @NotNull BlockPos blockPos, @NotNull BlockState newState, boolean isMoving) {
-        if(level.getBlockEntity(blockPos) instanceof CommunityCenterBlockEntity blockEntity) {
-            val pos = blockEntity.getControllerBlockPos();
-        }
+        val state = blockState.getValue(BlockUtils.MULTI_BLOCK_PART);
+        var origin = blockPos;
         super.onRemove(blockState, level, blockPos, newState, isMoving);
+        switch(state) {
+            case 0 -> origin = blockPos;
+            case 1 -> origin = blockPos.relative(blockState.getValue(FACING).getClockWise());
+            case 2 -> origin = blockPos.relative(blockState.getValue(FACING).getClockWise(), 2);
+            case 3 -> origin = blockPos.relative(Direction.UP);
+            case 4 -> origin = blockPos.relative(Direction.UP).relative(blockState.getValue(FACING).getClockWise());
+            case 5 -> origin = blockPos.relative(Direction.UP).relative(blockState.getValue(FACING).getClockWise(), 2);
+            default -> throw new IllegalStateException("Unexpected value: " + state);
+        }
+        for(int dy = 0; dy >=-1; dy--) for(int dx = 0; dx <= 2; dx++) {
+            BlockPos pos = origin.offset(0, dy, 0).relative(blockState.getValue(FACING).getCounterClockWise(), dx);
+            if(pos.equals(blockPos)) continue;
+            if(level.getBlockState(pos).getBlock() instanceof CommunityCenterBlock) {
+                level.destroyBlock(pos, false);
+            } else {
+                WorldmarketplaceMod.LOGGER.warn("Community Center multi-block structure is broken at {}", pos);
+            }
+        }
     }
 
     public static class Item extends BlockItem {
         public Item() {
-            super(ModRegistry.COMMUNITY_CENTER_BLOCK.get(), new Item.Properties());
+            super(ModRegistry.COMMUNITY_CENTER_BLOCK.get(), new Properties());
         }
 
         @Override
