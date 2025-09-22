@@ -51,6 +51,10 @@ public class Market implements ICompoundTagSerializable<Market> {
         return this;
     }
 
+    public static Market fromCompound(CompoundTag compoundTag) {
+        return new Market().read(compoundTag);
+    }
+
     @Override
     public CompoundTag write(CompoundTag compoundTag) {
         compoundTag.putString("name", this.getName());

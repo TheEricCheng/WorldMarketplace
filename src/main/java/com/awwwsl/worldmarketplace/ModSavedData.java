@@ -19,10 +19,8 @@ public class ModSavedData extends SavedData {
     private ModSavedData() {}
     @Getter
     private final HashMap<UUID, BigDecimal> balances = new HashMap<>();
+    @Getter
     private final HashMap<ChunkPos, Market> markets = new HashMap<>();
-    public Map<ChunkPos, Market> getMarkets() {
-        return Collections.unmodifiableMap(markets);
-    }
     @Override
     public @NotNull CompoundTag save(@NotNull CompoundTag compoundTag) {
         for(val key : markets.keySet()) {
