@@ -5,9 +5,7 @@ import com.awwwsl.worldmarketplace.content.ItemTradeTemplate;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import jdk.jshell.spi.ExecutionControl;
 import lombok.val;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -15,11 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
-import java.util.function.Predicate;
 
 @Mod.EventBusSubscriber(modid = WorldmarketplaceMod.MODID)
 public class ModCommands {
@@ -59,7 +55,31 @@ public class ModCommands {
                         ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.tradeTemplates.stream().filter(e -> e instanceof FluidTradeTemplate).map(e -> (FluidTradeTemplate) e).toList().toString()), false);
                         return 1;
                     }))
-                );
+                ).then(Commands.literal("dump_all_markets").requires(ModCommands::HasPermission).executes(ctx -> {
+                    val player = ctx.getSource().getPlayer();
+                    if(player == null) {
+                        ctx.getSource().sendFailure(Component.literal("This command can only be run by a player"));
+                        return 0;
+                    }
+                    val markets = ModSavedData.get(player.serverLevel()).getMarkets();
+                    ctx.getSource().sendSuccess(() -> Component.literal("Markets: " + markets.toString()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("dump_market_at_this_chunk").requires(ModCommands::HasPermission).executes(ctx -> {
+                    val player = ctx.getSource().getPlayer();
+                    if(player == null) {
+                        ctx.getSource().sendFailure(Component.literal("This command can only be run by a player"));
+                        return 0;
+                    }
+                    val chunkPos = player.chunkPosition();
+                    val markets = ModSavedData.get(player.serverLevel()).getMarkets();
+                    if(markets.containsKey(chunkPos)) {
+                        ctx.getSource().sendSuccess(() -> Component.literal("Market found at this chunk: " + markets.get(chunkPos).toString()), false);
+                    } else {
+                        ctx.getSource().sendSuccess(() -> Component.literal("No market found at this chunk."), false);
+                    }
+                    return 1;
+                }));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> commandBalance() {
