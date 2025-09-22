@@ -55,9 +55,9 @@ public class ModRegistry {
     // Block Entities
 
     // Menus
-    public static final RegistryObject<MenuType<ShipmentBoxMenu>> SHIPMENT_BOX_MENU_TYPE = MENUS.register("market_menu", () -> IForgeMenuType.create((containerId, inv, data) -> new ShipmentBoxMenu(containerId, inv)));
-    public static final RegistryObject<MenuType<CommunityCenterMenu>> COMMUNITY_CENTER_MENU_TYPE = MENUS.register("community_center_menu", () -> IForgeMenuType.create((containerId, inv, data) -> new CommunityCenterMenu(containerId, inv)));
-    public static final RegistryObject<MenuType<VendingBoxMenu>> VENDING_BOX_MENU_TYPE = MENUS.register("vending_box_menu", () -> IForgeMenuType.create((containerId, inv, data) -> new VendingBoxMenu(containerId, inv)));
+    public static final RegistryObject<MenuType<ShipmentBoxMenu>> SHIPMENT_BOX_MENU_TYPE = MENUS.register("market_menu", () -> IForgeMenuType.create(ShipmentBoxMenu::new));
+    public static final RegistryObject<MenuType<CommunityCenterMenu>> COMMUNITY_CENTER_MENU_TYPE = MENUS.register("community_center_menu", () -> IForgeMenuType.create(CommunityCenterMenu::new));
+    public static final RegistryObject<MenuType<VendingBoxMenu>> VENDING_BOX_MENU_TYPE = MENUS.register("vending_box_menu", () -> IForgeMenuType.create(VendingBoxMenu::new));
     // Menus
 
     // Creative Tabs

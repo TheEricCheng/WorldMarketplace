@@ -1,6 +1,8 @@
 package com.awwwsl.worldmarketplace.menus;
 
 import com.awwwsl.worldmarketplace.ModRegistry;
+import com.awwwsl.worldmarketplace.content.Market;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -8,8 +10,20 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class VendingBoxMenu extends AbstractContainerMenu {
-    public VendingBoxMenu(int containerId, Inventory inventory) {
+    @NotNull
+    private final Market market;
+
+    public VendingBoxMenu(int containerId, Inventory inventory, @NotNull Market market) {
         super(ModRegistry.VENDING_BOX_MENU_TYPE.get(), containerId);
+        this.market = market;
+    }
+
+    public VendingBoxMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
+        this(containerId, inventory, Market.fromCompound(buf.readNbt()));
+    }
+
+    public static void constructByteBuf(FriendlyByteBuf buf, Market market) {
+        buf.writeNbt(market.write());
     }
 
     @Override

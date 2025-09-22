@@ -3,6 +3,7 @@ package com.awwwsl.worldmarketplace.blocks;
 import com.awwwsl.worldmarketplace.ModRegistry;
 import com.awwwsl.worldmarketplace.menus.VendingBoxMenu;
 import lombok.experimental.Delegate;
+import lombok.val;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,8 @@ public class VendingBoxBlockEntity extends BlockEntity implements MenuProvider, 
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player player) {
-        return new VendingBoxMenu(containerId, inventory);
+        val market = this.getMarket();
+        if(market == null) return null;
+        return new VendingBoxMenu(containerId, inventory, market);
     }
 }

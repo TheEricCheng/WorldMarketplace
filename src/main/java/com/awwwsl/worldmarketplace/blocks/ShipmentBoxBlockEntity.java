@@ -52,7 +52,9 @@ public class ShipmentBoxBlockEntity extends BlockEntity implements MenuProvider,
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player player) {
-        return new ShipmentBoxMenu(containerId, inventory);
+        val market = this.getMarket();
+        if(market == null) return null;
+        return new ShipmentBoxMenu(containerId, inventory, market);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.awwwsl.worldmarketplace.menus.CommunityCenterMenu;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Delegate;
+import lombok.val;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -54,6 +55,8 @@ public class CommunityCenterBlockEntity extends BlockEntity implements MenuProvi
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player player) {
-        return new CommunityCenterMenu(containerId, inventory); // TODO: implement
+        val market = this.getMarket();
+        if(market == null) return null;
+        return new CommunityCenterMenu(containerId, inventory, market);
     }
 }
