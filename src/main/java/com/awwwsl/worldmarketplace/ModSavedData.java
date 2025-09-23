@@ -10,40 +10,49 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public class ModSavedData extends SavedData {
     private ModSavedData() {}
+    @NotNull
     @Getter
     private final HashMap<UUID, BigDecimal> balances = new HashMap<>();
+    @NotNull
     @Getter
     private final HashMap<ChunkPos, Market> markets = new HashMap<>();
     @Override
     public @NotNull CompoundTag save(@NotNull CompoundTag compoundTag) {
+        val rootMarkets = new CompoundTag();
+        val rootBalances = new CompoundTag();
         for(val key : markets.keySet()) {
-            compoundTag.put(Long.toString(key.toLong()), markets.get(key).write());
+            rootMarkets.put(Long.toString(key.toLong()), markets.get(key).write());
         }
         for(val key : balances.keySet()) {
-            compoundTag.putString(key.toString(), balances.get(key).toString());
+            rootBalances.putString(key.toString(), balances.get(key).toString());
         }
+        compoundTag.put("markets", rootMarkets);
+        compoundTag.put("balances", rootBalances);
         return compoundTag;
     }
     public static ModSavedData load(CompoundTag nbt) {
         val data = new ModSavedData();
-        for (val key : nbt.getAllKeys()) {
-            val market = new Market();
-            data.markets.put(new ChunkPos(Long.parseLong(key)), market.read(nbt.getCompound(key)));
+        val rootMarkets = nbt.getCompound("markets");
+        val rootBalances = nbt.getCompound("balances");
+        for(val key : rootMarkets.getAllKeys()) {
+            val chunkPos = new ChunkPos(Long.parseLong(key));
+            val market = new Market().read(rootMarkets.getCompound(key));
+            data.markets.put(chunkPos, market);
         }
-        for (val key : nbt.getAllKeys()) {
+        for(val key : rootBalances.getAllKeys()) {
             try {
                 val uuid = UUID.fromString(key);
-                val balance = new BigDecimal(nbt.getString(key));
+                val balance = new BigDecimal(rootBalances.getString(key));
                 data.balances.put(uuid, balance);
+            } catch(NumberFormatException e) {
+                WorldmarketplaceMod.LOGGER.warn("Corrupted balance in saved data for uuid {}: {}", key, rootBalances.getString(key));
             } catch (IllegalArgumentException e) {
-                // Not a UUID, skip
+                WorldmarketplaceMod.LOGGER.warn("Corrupted uuid in saved data: {}", key);
             }
         }
         return data;
