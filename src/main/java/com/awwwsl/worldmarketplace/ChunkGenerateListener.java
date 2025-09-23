@@ -27,12 +27,12 @@ public class ChunkGenerateListener {
                     }
                     WorldmarketplaceMod.LOGGER.debug("Attempting to detect structure {} at {}", template.getVillageName(), event.getChunk().getPos());
                     val start = event.getChunk().getStartForStructure(structure);
-                    if(Objects.equals(start, StructureStart.INVALID_START)) {
+                    if(start == null || start.equals(StructureStart.INVALID_START)) {
                         continue;
                     }
                     WorldmarketplaceMod.LOGGER.debug("Detected structure {} at {}", template.getVillageName(), event.getChunk().getPos());
                     val market = template.createMarket(ModConfig.NamePoolConfig.getNamePool());
-                    ModSavedData.get(level).getMarkets().put(event.getChunk().getPos(), market);
+                    ModSavedData.get(level).getMarkets().putIfAbsent(start.getChunkPos(), market);
                     ModSavedData.get(level).setDirty();
                 }
             }
