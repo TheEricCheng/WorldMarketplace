@@ -15,31 +15,36 @@ public class Market implements ICompoundTagSerializable<Market> {
     @Getter
     @Setter
     private String name;
-    private final List<ITrade> trades;
+    private final List<ItemTrade> itemTrades;
+    private final List<FluidTrade> fluidTrades;
 
-    public void addTrade(ITrade trade) {
-        this.trades.add(trade);
+    public void addItemTrade(ItemTrade trade) {
+        this.itemTrades.add(trade);
     }
 
-    public void addTrades(final List<ITrade> trades) {
-        this.trades.addAll(trades);
+    public void addFluidTrade(FluidTrade trade) {
+        this.fluidTrades.add(trade);
+    }
+
+    public void addItemTrades(final List<ItemTrade> trades) {
+        this.itemTrades.addAll(trades);
+    }
+
+    public void addFluidTrades(final List<FluidTrade> trades) {
+        this.fluidTrades.addAll(trades);
     }
 
     public Market() {
-        this.trades = new ArrayList<>();
+        this.itemTrades = new ArrayList<>();
+        this.fluidTrades = new ArrayList<>();
     }
 
     public @NotNull List<ItemTrade> getItemTrades() {
-        return trades.stream()
-                .filter(trade -> trade instanceof ItemTrade)
-                .map(trade -> (ItemTrade) trade)
-                .toList();
+        return itemTrades;
     }
+
     public @NotNull List<FluidTrade> getLiquidTrades() {
-        return trades.stream()
-                .filter(trade -> trade instanceof FluidTrade)
-                .map(trade -> (FluidTrade) trade)
-                .toList();
+        return fluidTrades;
     }
 
     @Override

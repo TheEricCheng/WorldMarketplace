@@ -5,7 +5,7 @@ import lombok.ToString;
 import net.minecraft.nbt.CompoundTag;
 
 @ToString
-public final class ItemTrade implements ITrade, ICompoundTagSerializable<ItemTrade> {
+public final class ItemTrade implements ICompoundTagSerializable<ItemTrade> {
 
     @Getter
     private boolean isSellTrade;

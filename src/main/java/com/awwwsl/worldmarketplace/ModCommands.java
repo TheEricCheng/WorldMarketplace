@@ -43,16 +43,12 @@ public class ModCommands {
                     return 1;
                 }))
                 .then(Commands.literal("dump_trade_template").requires(ModCommands::HasPermission)
-                        .executes(ctx -> {
-                            ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.tradeTemplates.toString()), false);
-                            return 1;
-                        })
                     .then(Commands.literal("item").requires(ModCommands::HasPermission).executes(ctx -> {
-                        ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.tradeTemplates.stream().filter(e -> e instanceof ItemTradeTemplate).map(e -> (ItemTradeTemplate) e).toList().toString()), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.itemTradeTemplates.toString()), false);
                         return 1;
                     }))
                     .then(Commands.literal("fluid").requires(ModCommands::HasPermission).executes(ctx -> {
-                        ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.tradeTemplates.stream().filter(e -> e instanceof FluidTradeTemplate).map(e -> (FluidTradeTemplate) e).toList().toString()), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(ModConfig.MarketConfig.fluidTradeTemplates.toString()), false);
                         return 1;
                     }))
                 ).then(Commands.literal("dump_all_markets").requires(ModCommands::HasPermission).executes(ctx -> {

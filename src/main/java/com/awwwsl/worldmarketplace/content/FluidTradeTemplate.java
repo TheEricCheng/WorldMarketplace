@@ -11,7 +11,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class FluidTradeTemplate implements ITradeTemplate<FluidTrade> {
+@EqualsAndHashCode
+public class FluidTradeTemplate {
     private String id;
     private String fluidName;
     private int level;
@@ -19,7 +20,6 @@ public class FluidTradeTemplate implements ITradeTemplate<FluidTrade> {
     private boolean isSell;
 
     @Contract("-> new")
-    @Override
     public @NotNull FluidTrade createTrade() {
         return new FluidTrade();
     }

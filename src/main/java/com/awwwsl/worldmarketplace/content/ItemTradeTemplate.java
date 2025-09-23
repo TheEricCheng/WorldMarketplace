@@ -11,7 +11,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class ItemTradeTemplate implements ITradeTemplate<ItemTrade> {
+@EqualsAndHashCode
+public class ItemTradeTemplate {
     private String id;
     private String itemName;
     private int level;
@@ -19,7 +20,6 @@ public class ItemTradeTemplate implements ITradeTemplate<ItemTrade> {
     private BigDecimal priceOffset;
     private boolean isSell;
     @Contract("-> new")
-    @Override
     public @NotNull ItemTrade createTrade() {
         return new ItemTrade();
     }
